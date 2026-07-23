@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>አማርኛ Word Unscramble</title>
+<!-- GoatCounter Analytics - REPLACE YOURCODE with your actual GoatCounter site code -->
+<script data-goatcounter="https://YOURCODE.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Poppins', 'Noto Sans Ethiopic', sans-serif;
+    background: linear-gradient(180deg, #1a0f3e 0%, #0d1b3e 50%, #0a1528 100%);
+    min-height: 100vh;
+    color: #fff;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 10px;
+  }
+
+  .game-container {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    position: relative;
+    padding-bottom: 30px;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 8px;
+    margin-bottom: 8px;
+  }
+
+  .word-manager-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 10px 18px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .word-manager-btn:hover { background: rgba(255,255,255,0.15); }
+  .word-manager-btn .gear { font-size: 16px; }
+
+  .sound-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #fff;
+    font-size: 18px;
+  }
+  .sound-btn:hover { background: rgba(255,255,255,0.15); }
+  .sound-btn.muted { opacity: 0.5; }
+
+  /* Title */
+  .title-section {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .title-section h1 {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff8c42, #ff6b9d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .title-section .subtitle {
+    color: rgba(255,255,255,0.6);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  /* Stats */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 0 8px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 14px 20px;
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #ff8c42;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+  }
+  .stat-card.level .stat-value { color: #4ecdc4; }
+
+  /* Progress Bar */
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    margin: 0 16px 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff8c42, #ff6b9d);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* ===== CATEGORY WHEEL ===== */
+  .category-wheel {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 10px auto 16px;
+  }
+
+  /* Center star - SAME size as orbit items */
+  .category-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff8c42, #ff6b6b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 20px rgba(255, 140, 66, 0.4), inset 0 -2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .category-center:hover { transform: translate(-50%, -50%) scale(1.08); }
+  .category-center.active { 
+    transform: translate(-50%, -50%) scale(1.1); 
+    box-shadow: 0 0 30px rgba(255, 140, 66, 0.5), inset 0 -2px 8px rgba(0,0,0,0.2);
+  }
+
+  .category-orbit {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Orbit items - SAME size as center */
+  .category-orbit-item {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    pointer-events: all;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0;
+    transform: scale(0.3) translate(-50%, -50%);
+    top: 50%;
+    left: 50%;
+  }
+
+  .category-orbit-item.show {
+    opacity: 1;
+    transform: scale(1) translate(-50%, -50%);
+  }
+
+  .category-orbit-item:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: #ff8c42;
+    transform: scale(1.12) translate(-50%, -50%);
+  }
+
+  .category-orbit-item.selected {
+    background: linear-gradient(135deg, #ff8c42, #ff6b6b);
+    border-color: #ff8c42;
+    box-shadow: 0 4px 16px rgba(255, 140, 66, 0.35);
+  }
+
+  /* 5 items evenly spaced in a pentagon - perfect symmetry */
+  .category-orbit-item[data-pos="0"] { top: 5%; left: 50%; }       /* top center */
+  .category-orbit-item[data-pos="1"] { top: 30%; left: 88%; }      /* top right */
+  .category-orbit-item[data-pos="2"] { top: 78%; left: 72%; }     /* bottom right */
+  .category-orbit-item[data-pos="3"] { top: 78%; left: 28%; }    /* bottom left */
+  .category-orbit-item[data-pos="4"] { top: 30%; left: 12%; }     /* top left */
+
+  .category-label-text {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ff8c42;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: -4px 0 12px;
+    min-height: 18px;
+  }
+
+  /* Difficulty Tabs */
+  .difficulty-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 0 16px;
+  }
+  .diff-tab {
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .diff-tab.active {
+    background: #4ecdc4;
+    color: #1a0f3e;
+    border-color: #4ecdc4;
+    font-weight: 600;
+  }
+
+  /* Mode Toggle */
+  .mode-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 0 16px;
+  }
+  .mode-btn {
+    padding: 10px 20px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Timer */
+  .timer-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .timer-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: conic-gradient(#ff8c42 var(--progress, 0%), rgba(255,255,255,0.1) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .timer-circle::before {
+    content: '';
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: #1a0f3e;
+  }
+  .timer-value {
+    position: relative;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ff8c42;
+  }
+
+  /* Scrambled Letters */
+  .letters-container {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 24px 16px;
+    margin: 0 16px 12px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 90px;
+    align-items: center;
+  }
+  .letter-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #ff8c42;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    font-family: 'Noto Sans Ethiopic', sans-serif;
+  }
+  .letter-tile:hover { 
+    background: rgba(255,255,255,0.15); 
+    transform: translateY(-2px);
+  }
+  .letter-tile.dragging { opacity: 0.5; }
+  .letter-tile.drop-target {
+    border-color: #4ecdc4;
+    background: rgba(78, 205, 196, 0.15);
+  }
+
+  /* ===== ANSWER BOX ===== */
+  .answer-box {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin: 0 16px 12px;
+    min-height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'Noto Sans Ethiopic', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 4px;
+    transition: all 0.3s;
+  }
+  .answer-box.correct {
+    border-color: #4ecdc4;
+    background: rgba(78, 205, 196, 0.1);
+    color: #4ecdc4;
+  }
+  .answer-box.wrong {
+    border-color: #ff4757;
+    background: rgba(255, 71, 87, 0.1);
+    color: #ff6b9d;
+    animation: shake 0.4s;
+  }
+  .answer-box.empty {
+    color: rgba(255,255,255,0.25);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  /* Hidden input for keyboard typing */
+  .hidden-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: calc(100% - 32px);
+    margin: 0 16px 10px;
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-submit {
+    background: linear-gradient(135deg, #ff8c42, #ff6b6b);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255, 140, 66, 0.3);
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(255, 140, 66, 0.4); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-hint {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .btn-hint:hover { background: rgba(255,255,255,0.12); }
+  .btn-hint:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-skip {
+    background: rgba(255, 71, 87, 0.15);
+    border: 1px solid rgba(255, 71, 87, 0.3);
+    color: #ff6b9d;
+  }
+  .btn-skip:hover { background: rgba(255, 71, 87, 0.25); }
+
+  /* Word Manager Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: linear-gradient(180deg, #1e1148, #0d1b3e);
+    border-radius: 24px;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.15); }
+
+  .word-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .word-form input, .word-form select {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 15px;
+    font-family: 'Noto Sans Ethiopic', 'Poppins', sans-serif;
+    outline: none;
+  }
+  .word-form input::placeholder { color: rgba(255,255,255,0.3); }
+  .word-form select option { background: #1a0f3e; color: #fff; }
+  .word-form .btn-add {
+    background: linear-gradient(135deg, #4ecdc4, #44a08d);
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .word-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .word-item-text {
+    font-size: 16px;
+    font-family: 'Noto Sans Ethiopic', sans-serif;
+  }
+  .word-item-diff {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+  }
+  .word-item-delete {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 71, 87, 0.2);
+    border: none;
+    color: #ff6b9d;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .word-item-delete:hover { background: rgba(255, 71, 87, 0.3); }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    z-index: 2000;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: rgba(78, 205, 196, 0.9); color: #fff; }
+  .toast.error { background: rgba(255, 71, 87, 0.9); color: #fff; }
+  .toast.info { background: rgba(168, 85, 247, 0.9); color: #fff; }
+
+  /* Game Over / Level Complete Overlay */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+    padding: 20px;
+  }
+  .overlay.active { display: flex; }
+  .overlay-card {
+    background: linear-gradient(180deg, #1e1148, #0d1b3e);
+    border-radius: 24px;
+    padding: 40px 30px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+    max-width: 340px;
+    width: 100%;
+  }
+  .overlay-card .overlay-icon {
+    font-size: 60px;
+    margin-bottom: 16px;
+  }
+  .overlay-card h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .overlay-card p {
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+  .overlay-card .overlay-btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff8c42, #ff6b6b);
+    color: #fff;
+  }
+  .overlay-card .overlay-btn:hover { transform: translateY(-2px); }
+
+  /* Hint text */
+  .hint-text {
+    text-align: center;
+    color: #4ecdc4;
+    font-size: 14px;
+    margin: -6px 16px 12px;
+    min-height: 20px;
+    font-style: italic;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <button class="word-manager-btn" onclick="openWordManager()">
+      <span class="gear">⚙️</span> Word Manager
+    </button>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+  </div>
+
+  <!-- Title -->
+  <div class="title-section">
+    <h1>አማርኛ Word Unscramble</h1>
+    <p class="subtitle">Unscramble the Amharic words!</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="scoreDisplay">0</div>
+      <div class="stat-label">Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="streakDisplay">0</div>
+      <div class="stat-label">Streak</div>
+    </div>
+    <div class="stat-card level">
+      <div class="stat-value" id="levelDisplay">1</div>
+      <div class="stat-label">Level</div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- ===== CATEGORY WHEEL - All circles same size, perfect pentagon symmetry ===== -->
+  <div class="category-wheel" id="categoryWheel">
+    <div class="category-center" id="categoryCenter" onclick="toggleCategoryWheel()">⭐</div>
+    <div class="category-orbit" id="categoryOrbit">
+      <div class="category-orbit-item" data-pos="0" data-cat="family" onclick="selectCategory('family')">👨‍👩‍👧</div>
+      <div class="category-orbit-item" data-pos="1" data-cat="animals" onclick="selectCategory('animals')">🦁</div>
+      <div class="category-orbit-item" data-pos="2" data-cat="food" onclick="selectCategory('food')">🍜</div>
+      <div class="category-orbit-item" data-pos="3" data-cat="nature" onclick="selectCategory('nature')">🌿</div>
+      <div class="category-orbit-item" data-pos="4" data-cat="colors" onclick="selectCategory('colors')">🎨</div>
+    </div>
+  </div>
+  <div class="category-label-text" id="categoryLabelText">All Categories</div>
+
+  <!-- Difficulty Tabs -->
+  <div class="difficulty-tabs">
+    <div class="diff-tab active" data-diff="easy" onclick="setDifficulty('easy')">Easy</div>
+    <div class="diff-tab" data-diff="medium" onclick="setDifficulty('medium')">Medium</div>
+    <div class="diff-tab" data-diff="hard" onclick="setDifficulty('hard')">Hard</div>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle">
+    <div class="mode-btn active" data-mode="type" onclick="setMode('type')">
+      ⌨️ Type Mode
+    </div>
+    <div class="mode-btn" data-mode="drag" onclick="setMode('drag')">
+      🖱️ Drag & Drop
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-section">
+    <div class="timer-circle" id="timerCircle" style="--progress: 100%;">
+      <span class="timer-value" id="timerValue">30</span>
+    </div>
+  </div>
+
+  <!-- Scrambled Letters -->
+  <div class="letters-container" id="lettersContainer"></div>
+
+  <!-- ===== ANSWER BOX ===== -->
+  <div class="answer-box empty" id="answerBox" onclick="focusHiddenInput()">
+    <span id="answerBoxText">Tap letters to build word...</span>
+  </div>
+  <!-- Hidden input for keyboard support -->
+  <input type="text" class="hidden-input" id="hiddenInput" autocomplete="off" 
+         oninput="handleHiddenInput(this.value)" onkeydown="handleKeyDown(event)">
+
+  <!-- Hint Text -->
+  <div class="hint-text" id="hintText"></div>
+
+  <!-- Buttons -->
+  <button class="btn btn-submit" onclick="submitAnswer()">
+    ✓ Submit
+  </button>
+  <button class="btn btn-hint" id="hintBtn" onclick="useHint()">
+    💡 Hint (-5 pts)
+  </button>
+  <button class="btn btn-skip" onclick="skipWord()">
+    ⏭ Skip
+  </button>
+</div>
+
+<!-- Word Manager Modal -->
+<div class="modal-overlay" id="wordManagerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Word Manager</div>
+      <button class="modal-close" onclick="closeWordManager()">×</button>
+    </div>
+    <div class="word-form">
+      <input type="text" id="newWord" placeholder="Enter Amharic word...">
+      <select id="newWordDiff">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <select id="newWordCat">
+        <option value="all">All</option>
+        <option value="family">Family</option>
+        <option value="animals">Animals</option>
+        <option value="food">Food</option>
+        <option value="nature">Nature</option>
+        <option value="colors">Colors</option>
+      </select>
+      <button class="btn-add" onclick="addWord()">+ Add Word</button>
+    </div>
+    <div class="word-list" id="wordList"></div>
+  </div>
+</div>
+
+<!-- Game Over Overlay -->
+<div class="overlay" id="gameOverOverlay">
+  <div class="overlay-card">
+    <div class="overlay-icon">🏆</div>
+    <h2>Level Complete!</h2>
+    <p id="overlayMessage">Great job! Ready for the next level?</p>
+    <button class="overlay-btn" onclick="nextLevel()">Continue</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== GAME STATE ====================
+let score = 0;
+let streak = 0;
+let level = 1;
+let currentWord = '';
+let scrambledLetters = [];
+let userAnswer = '';
+let timer = null;
+let timeLeft = 30;
+let maxTime = 30;
+let soundEnabled = true;
+let currentDifficulty = 'easy';
+let currentMode = 'type';
+let currentCategory = 'all';
+let hintUsed = false;
+let wordsSolved = 0;
+let wordsPerLevel = 5;
+let draggedIndex = null;
+let categoryWheelOpen = false;
+
+// ==================== DEFAULT WORDS BY CATEGORY ====================
+const defaultWords = {
+  easy: {
+    all: [
+      { word: 'ሰላም', hint: 'Greeting' },
+      { word: 'ውሃ', hint: 'Water' },
+      { word: 'ቤት', hint: 'House' },
+      { word: 'ሲና', hint: 'China' },
+      { word: 'ጫማ', hint: 'Shoe' },
+      { word: 'መኪና', hint: 'Car' },
+      { word: 'ሳምንት', hint: 'Week' },
+      { word: 'አትክልት', hint: 'Vegetable' },
+      { word: 'ፍራፍሬ', hint: 'Fruit' },
+      { word: 'ወንድ', hint: 'Man' }
+    ],
+    family: [
+      { word: 'አባት', hint: 'Father' },
+      { word: 'እናት', hint: 'Mother' },
+      { word: 'ልጅ', hint: 'Child' },
+      { word: 'እህት', hint: 'Sister' },
+      { word: 'ወንድም', hint: 'Brother' },
+      { word: 'ቤተሰብ', hint: 'Family' },
+      { word: 'ሚስት', hint: 'Wife' },
+      { word: 'ባል', hint: 'Husband' }
+    ],
+    animals: [
+      { word: 'ውሻ', hint: 'Dog' },
+      { word: 'ድመት', hint: 'Cat' },
+      { word: 'ላም', hint: 'Cow' },
+      { word: 'ፍየል', hint: 'Goat' },
+      { word: 'አሞራ', hint: 'Eagle' },
+      { word: 'አንበሳ', hint: 'Lion' },
+      { word: 'ዘላፍ', hint: 'Monkey' },
+      { word: 'አህያ', hint: 'Donkey' }
+    ],
+    food: [
+      { word: 'እንጀራ', hint: 'Injera' },
+      { word: 'ዶሮ', hint: 'Chicken' },
+      { word: 'ስጋ', hint: 'Meat' },
+      { word: 'ወተት', hint: 'Milk' },
+      { word: 'ቡና', hint: 'Coffee' },
+      { word: 'ሻይ', hint: 'Tea' },
+      { word: 'ዳቦ', hint: 'Bread' },
+      { word: 'ሚጥሚጣ', hint: 'Spicy stew' }
+    ],
+    nature: [
+      { word: 'ዛፍ', hint: 'Tree' },
+      { word: 'አበባ', hint: 'Flower' },
+      { word: 'ጸሐይ', hint: 'Sun' },
+      { word: 'ጨረቃ', hint: 'Moon' },
+      { word: 'ኮከብ', hint: 'Star' },
+      { word: 'ደመና', hint: 'Cloud' },
+      { word: 'አየር', hint: 'Air' },
+      { word: 'ባህር', hint: 'Sea' }
+    ],
+    colors: [
+      { word: 'ቀይ', hint: 'Red' },
+      { word: 'ቢጫ', hint: 'Yellow' },
+      { word: 'አረንጓዴ', hint: 'Green' },
+      { word: 'ሰማያዊ', hint: 'Blue' },
+      { word: 'ጥቁር', hint: 'Black' },
+      { word: 'ነጭ', hint: 'White' },
+      { word: 'ቡናማ', hint: 'Brown' },
+      { word: 'ሐምራዊ', hint: 'Purple' }
+    ]
+  },
+  medium: {
+    all: [
+      { word: 'መማሪያ', hint: 'School' },
+      { word: 'ሆስፒታል', hint: 'Hospital' },
+      { word: 'አየርላይን', hint: 'Airline' },
+      { word: 'ቴሌቪዥን', hint: 'Television' },
+      { word: 'ኮምፒዩተር', hint: 'Computer' },
+      { word: 'መስኮት', hint: 'Window' },
+      { word: 'መክፈቻ', hint: 'Key' },
+      { word: 'መጽሐፍ', hint: 'Book' }
+    ],
+    family: [
+      { word: 'አያት', hint: 'Grandfather' },
+      { word: 'አትናት', hint: 'Grandmother' },
+      { word: 'ዘመድ', hint: 'Relative' },
+      { word: 'ጓደኛ', hint: 'Friend' },
+      { word: 'ጎረቤት', hint: 'Neighbor' }
+    ],
+    animals: [
+      { word: 'ጥንቸል', hint: 'Rabbit' },
+      { word: 'በረሃ', hint: 'Wild animal' },
+      { word: 'አሞራ', hint: 'Eagle' },
+      { word: 'ጅራፍ', hint: 'Giraffe' },
+      { word: 'ዝሆን', hint: 'Elephant' }
+    ],
+    food: [
+      { word: 'ምግብ', hint: 'Food' },
+      { word: 'አሰራር', hint: 'Recipe' },
+      { word: 'ቅመም', hint: 'Spice' },
+      { word: 'ማድባ', hint: 'Honey' },
+      { word: 'ጤፍ', hint: 'Teff' }
+    ],
+    nature: [
+      { word: 'ተራራ', hint: 'Mountain' },
+      { word: 'ወንዝ', hint: 'River' },
+      { word: 'አረም', hint: 'Grass' },
+      { word: 'አየር', hint: 'Weather' },
+      { word: 'ጎርፍ', hint: 'Flood' }
+    ],
+    colors: [
+      { word: 'ብርቱካናማ', hint: 'Orange' },
+      { word: 'ወርቃማ', hint: 'Golden' },
+      { word: 'ብሩህ', hint: 'Bright' },
+      { word: 'ጨለማ', hint: 'Dark' }
+    ]
+  },
+  hard: {
+    all: [
+      { word: 'መንገደኛ', hint: 'Traveler' },
+      { word: 'መረጃ', hint: 'Information' },
+      { word: 'አስተዳደር', hint: 'Administration' },
+      { word: 'መረዳጃ', hint: 'Assistant' },
+      { word: 'ወታደራዊ', hint: 'Military' },
+      { word: 'ፋይናንስ', hint: 'Finance' },
+      { word: 'ኢንጂነሪንግ', hint: 'Engineering' },
+      { word: 'መዝናኛ', hint: 'Entertainment' }
+    ],
+    family: [
+      { word: 'ዘመድኩም', hint: 'Your relative' },
+      { word: 'ቤተሰብና', hint: 'Our family' },
+      { word: 'አባቶች', hint: 'Fathers' }
+    ],
+    animals: [
+      { word: 'አራዊት', hint: 'Animals' },
+      { word: 'አሳማ', hint: 'Wild boar' },
+      { word: 'አንበሳ', hint: 'Lion' }
+    ],
+    food: [
+      { word: 'መጠጥ', hint: 'Beverage' },
+      { word: 'ምግብና', hint: 'Food and...' },
+      { word: 'አሰራር', hint: 'Preparation' }
+    ],
+    nature: [
+      { word: 'ተፈጥሮ', hint: 'Nature' },
+      { word: 'አየርላይን', hint: 'Atmosphere' },
+      { word: 'መሬት', hint: 'Earth' }
+    ],
+    colors: [
+      { word: 'ቀለም', hint: 'Color' },
+      { word: 'ሐምራዊ', hint: 'Purple' },
+      { word: 'ብርቱካናማ', hint: 'Orange' }
+    ]
+  }
+};
+
+// Load custom words from localStorage
+let customWords = { easy: {}, medium: {}, hard: {} };
+try {
+  const saved = localStorage.getItem('amharicWords2');
+  if (saved) customWords = JSON.parse(saved);
+} catch(e) {}
+
+function saveWords() {
+  localStorage.setItem('amharicWords2', JSON.stringify(customWords));
+}
+
+function getAllWords(diff, cat) {
+  cat = cat || 'all';
+  const defaults = (defaultWords[diff] && defaultWords[diff][cat]) ? defaultWords[diff][cat] : [];
+  const customs = (customWords[diff] && customWords[diff][cat]) ? customWords[diff][cat] : [];
+  return [...defaults, ...customs];
+}
+
+// ==================== AUDIO ====================
+function playSound(type) {
+  if (!soundEnabled) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  if (type === 'correct') {
+    osc.frequency.setValueAtTime(523, ctx.currentTime);
+    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.4);
+  } else if (type === 'wrong') {
+    osc.frequency.setValueAtTime(200, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } else if (type === 'tick') {
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.05);
+  } else if (type === 'levelup') {
+    osc.frequency.setValueAtTime(523, ctx.currentTime);
+    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+    osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.6);
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+  document.getElementById('soundBtn').classList.toggle('muted', !soundEnabled);
+}
+
+// ==================== TOAST ====================
+function showToast(message, type = 'info') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = 'toast ' + type;
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ==================== CATEGORY WHEEL ====================
+function toggleCategoryWheel() {
+  categoryWheelOpen = !categoryWheelOpen;
+  const center = document.getElementById('categoryCenter');
+  const items = document.querySelectorAll('.category-orbit-item');
+
+  center.classList.toggle('active', categoryWheelOpen);
+
+  items.forEach((item, i) => {
+    setTimeout(() => {
+      item.classList.toggle('show', categoryWheelOpen);
+    }, i * 70);
+  });
+
+  if (categoryWheelOpen) playSound('tick');
+}
+
+function selectCategory(cat) {
+  currentCategory = cat;
+  categoryWheelOpen = false;
+
+  const center = document.getElementById('categoryCenter');
+  const items = document.querySelectorAll('.category-orbit-item');
+
+  center.classList.remove('active');
+  items.forEach(item => item.classList.remove('show'));
+
+  // Update center icon to match selected category
+  const catIcons = { family: '👨‍👩‍👧', animals: '🦁', food: '🍜', nature: '🌿', colors: '🎨' };
+  center.textContent = catIcons[cat] || '⭐';
+
+  // Update label
+  const catLabels = { all: 'All Categories', family: 'Family', animals: 'Animals', food: 'Food', nature: 'Nature', colors: 'Colors' };
+  document.getElementById('categoryLabelText').textContent = catLabels[cat] || 'All Categories';
+
+  // Highlight selected orbit item
+  items.forEach(item => {
+    item.classList.toggle('selected', item.dataset.cat === cat);
+  });
+
+  wordsSolved = 0;
+  document.getElementById('progressFill').style.width = '0%';
+  showToast(catLabels[cat] + ' selected', 'info');
+  newWord();
+}
+
+// ==================== GAME LOGIC ====================
+function scrambleWord(word) {
+  const chars = word.split('');
+  let scrambled;
+  do {
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    scrambled = chars.join('');
+  } while (scrambled === word && word.length > 1);
+  return scrambled;
+}
+
+function newWord() {
+  const words = getAllWords(currentDifficulty, currentCategory);
+  if (words.length === 0) {
+    showToast('No words in this category!', 'error');
+    return;
+  }
+  const entry = words[Math.floor(Math.random() * words.length)];
+  currentWord = entry.word;
+  scrambledLetters = scrambleWord(currentWord).split('');
+  userAnswer = '';
+  hintUsed = false;
+  document.getElementById('hintText').textContent = '';
+  document.getElementById('hintBtn').disabled = false;
+
+  updateAnswerBox();
+  renderLetters();
+  resetTimer();
+}
+
+function updateAnswerBox() {
+  const box = document.getElementById('answerBox');
+  const text = document.getElementById('answerBoxText');
+
+  if (userAnswer === '') {
+    box.className = 'answer-box empty';
+    text.textContent = 'Tap letters to build word...';
+  } else {
+    box.className = 'answer-box';
+    text.textContent = userAnswer;
+  }
+}
+
+function renderLetters() {
+  const container = document.getElementById('lettersContainer');
+  container.innerHTML = '';
+
+  if (currentMode === 'type') {
+    scrambledLetters.forEach((letter, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'letter-tile';
+      tile.textContent = letter;
+      tile.onclick = () => {
+        if (userAnswer.length < currentWord.length) {
+          userAnswer += letter;
+          updateAnswerBox();
+          playSound('tick');
+          document.getElementById('hiddenInput').focus();
+        }
+      };
+      container.appendChild(tile);
+    });
+  } else {
+    scrambledLetters.forEach((letter, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'letter-tile';
+      tile.textContent = letter;
+      tile.draggable = true;
+      tile.dataset.index = i;
+
+      tile.ondragstart = (e) => {
+        draggedIndex = i;
+        tile.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      };
+      tile.ondragend = () => {
+        tile.classList.remove('dragging');
+        document.querySelectorAll('.letter-tile').forEach(t => t.classList.remove('drop-target'));
+      };
+      tile.ondragover = (e) => {
+        e.preventDefault();
+        tile.classList.add('drop-target');
+      };
+      tile.ondragleave = () => {
+        tile.classList.remove('drop-target');
+      };
+      tile.ondrop = (e) => {
+        e.preventDefault();
+        if (draggedIndex !== null && draggedIndex !== i) {
+          [scrambledLetters[draggedIndex], scrambledLetters[i]] = [scrambledLetters[i], scrambledLetters[draggedIndex]];
+          renderLetters();
+          playSound('tick');
+        }
+        draggedIndex = null;
+      };
+
+      tile.ontouchstart = (e) => {
+        draggedIndex = i;
+        tile.style.transform = 'scale(1.1)';
+        tile.style.zIndex = '100';
+      };
+      tile.ontouchend = (e) => {
+        tile.style.transform = '';
+        tile.style.zIndex = '';
+        const touch = e.changedTouches[0];
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (target && target.classList.contains('letter-tile') && target !== tile) {
+          const targetIndex = parseInt(target.dataset.index);
+          [scrambledLetters[draggedIndex], scrambledLetters[targetIndex]] = [scrambledLetters[targetIndex], scrambledLetters[draggedIndex]];
+          renderLetters();
+          playSound('tick');
+        }
+        draggedIndex = null;
+      };
+
+      container.appendChild(tile);
+    });
+  }
+}
+
+function focusHiddenInput() {
+  document.getElementById('hiddenInput').focus();
+}
+
+function handleHiddenInput(value) {
+  const lastChar = value.slice(-1);
+  if (lastChar && currentWord.includes(lastChar) && userAnswer.length < currentWord.length) {
+    userAnswer += lastChar;
+    updateAnswerBox();
+    playSound('tick');
+  }
+  document.getElementById('hiddenInput').value = '';
+}
+
+function handleKeyDown(e) {
+  if (e.key === 'Backspace' || e.key === 'Delete') {
+    e.preventDefault();
+    userAnswer = userAnswer.slice(0, -1);
+    updateAnswerBox();
+    playSound('tick');
+  } else if (e.key === 'Enter') {
+    submitAnswer();
+  }
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  timeLeft = maxTime;
+  updateTimerDisplay();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 5 && timeLeft > 0) playSound('tick');
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timerValue').textContent = timeLeft;
+  const pct = (timeLeft / maxTime) * 100;
+  document.getElementById('timerCircle').style.setProperty('--progress', pct + '%');
+}
+
+function handleTimeout() {
+  streak = 0;
+  document.getElementById('streakDisplay').textContent = streak;
+  showToast('Time\'s up! The word was: ' + currentWord, 'error');
+  playSound('wrong');
+  setTimeout(newWord, 2000);
+}
+
+function submitAnswer() {
+  if (!userAnswer) {
+    showToast('Please build the word first!', 'info');
+    return;
+  }
+
+  if (userAnswer === currentWord) {
+    clearInterval(timer);
+    const timeBonus = Math.floor(timeLeft / 3);
+    const basePoints = currentDifficulty === 'easy' ? 10 : currentDifficulty === 'medium' ? 20 : 30;
+    const points = basePoints + timeBonus;
+    score += points;
+    streak++;
+    wordsSolved++;
+
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('streakDisplay').textContent = streak;
+
+    const box = document.getElementById('answerBox');
+    box.className = 'answer-box correct';
+
+    showToast('✓ Correct! +' + points + ' points', 'success');
+    playSound('correct');
+
+    updateProgress();
+
+    if (wordsSolved >= wordsPerLevel) {
+      setTimeout(() => {
+        showLevelComplete();
+      }, 800);
+    } else {
+      setTimeout(newWord, 1200);
+    }
+  } else {
+    streak = 0;
+    document.getElementById('streakDisplay').textContent = streak;
+
+    const box = document.getElementById('answerBox');
+    box.className = 'answer-box wrong';
+
+    showToast('✗ Wrong! Try again', 'error');
+    playSound('wrong');
+    setTimeout(() => {
+      box.className = 'answer-box';
+    }, 500);
+  }
+}
+
+function updateProgress() {
+  const pct = (wordsSolved / wordsPerLevel) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function showLevelComplete() {
+  playSound('levelup');
+  document.getElementById('overlayMessage').textContent = 'Score: ' + score + ' | Streak: ' + streak;
+  document.getElementById('gameOverOverlay').classList.add('active');
+}
+
+function nextLevel() {
+  document.getElementById('gameOverOverlay').classList.remove('active');
+  level++;
+  wordsSolved = 0;
+  maxTime = Math.max(15, 30 - (level - 1) * 2);
+  document.getElementById('levelDisplay').textContent = level;
+  document.getElementById('progressFill').style.width = '0%';
+
+  if (level % 3 === 0) {
+    if (currentDifficulty === 'easy') setDifficulty('medium');
+    else if (currentDifficulty === 'medium') setDifficulty('hard');
+  }
+
+  showToast('Level ' + level + '! Time: ' + maxTime + 's', 'success');
+  newWord();
+}
+
+function useHint() {
+  if (hintUsed || score < 5) {
+    if (score < 5) showToast('Need at least 5 points!', 'error');
+    return;
+  }
+
+  const words = getAllWords(currentDifficulty, currentCategory);
+  const entry = words.find(w => w.word === currentWord);
+  if (entry && entry.hint) {
+    score -= 5;
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('hintText').textContent = '💡 Hint: ' + entry.hint;
+    hintUsed = true;
+    document.getElementById('hintBtn').disabled = true;
+    showToast('Hint revealed! -5 points', 'info');
+  }
+}
+
+function skipWord() {
+  clearInterval(timer);
+  streak = 0;
+  document.getElementById('streakDisplay').textContent = streak;
+  showToast('Skipped! The word was: ' + currentWord, 'info');
+  newWord();
+}
+
+function setDifficulty(diff) {
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-tab').forEach(t => t.classList.toggle('active', t.dataset.diff === diff));
+  wordsSolved = 0;
+  document.getElementById('progressFill').style.width = '0%';
+  showToast('Difficulty: ' + diff.charAt(0).toUpperCase() + diff.slice(1), 'info');
+  newWord();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  renderLetters();
+}
+
+// ==================== WORD MANAGER ====================
+function openWordManager() {
+  renderWordList();
+  document.getElementById('wordManagerModal').classList.add('active');
+}
+
+function closeWordManager() {
+  document.getElementById('wordManagerModal').classList.remove('active');
+}
+
+function renderWordList() {
+  const list = document.getElementById('wordList');
+  list.innerHTML = '';
+
+  ['easy', 'medium', 'hard'].forEach(diff => {
+    const cats = customWords[diff] || {};
+    Object.keys(cats).forEach(cat => {
+      const words = cats[cat] || [];
+      words.forEach((entry, idx) => {
+        const item = document.createElement('div');
+        item.className = 'word-item';
+        item.innerHTML = `
+          <span class="word-item-text">${entry.word}</span>
+          <span class="word-item-diff">${diff} · ${cat}</span>
+          <button class="word-item-delete" onclick="deleteWord('${diff}', '${cat}', ${idx})">🗑</button>
+        `;
+        list.appendChild(item);
+      });
+    });
+  });
+
+  if (list.innerHTML === '') {
+    list.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.4);padding:20px;">No custom words yet. Add some above!</div>';
+  }
+}
+
+function addWord() {
+  const input = document.getElementById('newWord');
+  const diff = document.getElementById('newWordDiff').value;
+  const cat = document.getElementById('newWordCat').value;
+  const word = input.value.trim();
+
+  if (!word) {
+    showToast('Please enter a word!', 'error');
+    return;
+  }
+
+  if (!customWords[diff]) customWords[diff] = {};
+  if (!customWords[diff][cat]) customWords[diff][cat] = [];
+  customWords[diff][cat].push({ word: word, hint: 'Custom word' });
+  saveWords();
+  input.value = '';
+  renderWordList();
+  showToast('Word added!', 'success');
+}
+
+function deleteWord(diff, cat, idx) {
+  customWords[diff][cat].splice(idx, 1);
+  saveWords();
+  renderWordList();
+  showToast('Word deleted', 'info');
+}
+
+// Close modal on overlay click
+document.getElementById('wordManagerModal').onclick = (e) => {
+  if (e.target === document.getElementById('wordManagerModal')) closeWordManager();
+};
+
+// Close category wheel when clicking outside
+document.addEventListener('click', (e) => {
+  const wheel = document.getElementById('categoryWheel');
+  if (categoryWheelOpen && !wheel.contains(e.target)) {
+    toggleCategoryWheel();
+  }
+});
+
+// ==================== INIT ====================
+newWord();
+</script>
+</body>
+</html>
